@@ -1,0 +1,107 @@
+# Ralph Progress Log
+Started: Mon Jan 19 10:35:14 PST 2026
+---
+
+## Codebase Patterns
+- Use CSS custom properties (--color-bg, --font-family, etc.) for theming
+- Components export `render*` functions that modify DOM directly
+- Use Inter font from Google Fonts for thin/light typography
+- Vite dev server runs on http://localhost:5173
+- Run `npm run typecheck` to verify TypeScript before committing
+- Components directory: src/components/
+- Data files directory: src/data/
+- Use opacity transitions for subtle TE-style hover effects (0.7 → 1)
+- Use picsum.photos with seed for consistent placeholder images
+
+---
+
+## 2026-01-19 - US-001
+- What was implemented:
+  - Added Inter font from Google Fonts (weights 100-400)
+  - Created CSS custom properties for TE design system
+  - Set up colors: --color-bg (#e5e5e5), --color-text (#0f0e12)
+  - Set up typography: font weights, sizes, line-heights, letter-spacing
+  - Complete CSS reset (margin, padding, box-sizing)
+  - Base element styling for headings, links, buttons, images, lists
+- Files changed:
+  - src/index.html (added Google Fonts preconnect and import)
+  - src/styles.css (complete rewrite with CSS variables and reset)
+  - src/main.ts (added simple content to verify styling)
+- **Learnings for future iterations:**
+  - Google Fonts needs preconnect links for performance
+  - Use `font-weight: 100` (thin) for headings, `200` (light) for body text
+  - The project uses Vite for dev server and builds
+  - CSS variables are defined in :root for global access
+---
+
+## 2026-01-19 - US-002
+- What was implemented:
+  - Created src/components/nav.ts with renderNav function
+  - Left side: "portfolio" text logo as link to #projects
+  - Right side: horizontal nav links (projects, about, contact)
+  - Links are lowercase, no underlines, subtle hover state (opacity 0.7 → 1)
+  - Fixed positioning at top of viewport with z-index: 100
+  - Added .main-content class for content below nav
+- Files changed:
+  - src/components/nav.ts (new - navigation component)
+  - src/styles.css (added nav styles)
+  - src/main.ts (imports and renders nav, wraps content in main element)
+- **Learnings for future iterations:**
+  - Components directory is src/components/
+  - Components export render* functions that create DOM elements
+  - Use opacity transitions for subtle TE-style hover effects
+  - Fixed nav needs z-index and main content needs padding-top to not overlap
+---
+
+## 2026-01-19 - US-003
+- What was implemented:
+  - Created src/data/projects.ts with Project type definition
+  - Project type includes: id, title, category, year, thumbnail, description, link?
+  - Categories defined as union type: 'web' | 'app' | 'design' | 'experiment'
+  - Added 6 sample projects with placeholder data using picsum.photos
+  - Exported both Project type and projects array
+- Files changed:
+  - src/data/projects.ts (new - project data structure)
+- **Learnings for future iterations:**
+  - Data files go in src/data/ directory
+  - Use picsum.photos with seed parameter for consistent placeholder images (e.g., /seed/name/600/450)
+  - Export both types and data from data files for use in components
+---
+
+## 2026-01-19 - US-004
+- What was implemented:
+  - Created src/components/project-grid.ts with renderProjectGrid function
+  - CSS Grid layout: 3 columns desktop (default), 2 columns tablet (900px), 1 column mobile (600px)
+  - Consistent gap using calc(var(--spacing-unit) * 4) = 32px
+  - Max-width container (1200px) centered with margin: 0 auto
+  - Imports and displays all projects from projects.ts
+  - Basic project card structure with image, title, and meta info (category · year)
+- Files changed:
+  - src/components/project-grid.ts (new - project grid component)
+  - src/styles.css (added project grid and card styles)
+  - src/main.ts (imports and renders project grid in main content)
+- **Learnings for future iterations:**
+  - Use aspect-ratio CSS property for consistent image containers (4/3 for project cards)
+  - Use object-fit: cover to ensure images fill containers properly
+  - Responsive breakpoints: 900px for tablet, 600px for mobile
+  - Project cards use data-project-id attribute for later interactivity (modal)
+---
+
+## 2026-01-19 - US-005
+- What was implemented:
+  - Created src/components/project-card.ts with renderProjectCard function
+  - Card displays thumbnail image (4:3 aspect ratio)
+  - Below image: project title in thin uppercase caps, category and year in smaller muted text
+  - Flat design with no borders or shadows
+  - Subtle hover effects: opacity change (0.8) and slight image scale (1.02)
+  - Refactored project-grid.ts to use the new project-card component
+- Files changed:
+  - src/components/project-card.ts (new - project card component)
+  - src/components/project-grid.ts (refactored to use renderProjectCard)
+  - src/styles.css (added hover transitions for project cards)
+- **Learnings for future iterations:**
+  - Separate card components from grid components for better reusability
+  - Use opacity + transform scale for subtle TE-style hover effects
+  - Add transition on the target element (img) rather than parent for smooth animations
+  - Project cards already have data-project-id set for modal integration in US-006
+---
