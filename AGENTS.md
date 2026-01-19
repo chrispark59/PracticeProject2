@@ -1,37 +1,31 @@
-# Daily Reflect - Agent Instructions
+# TE Portfolio - Agent Instructions
 
-A daily journaling app that calls users at their preferred time, records their reflections, and uses Claude to summarize them.
+Personal portfolio website inspired by Teenage Engineering's minimal aesthetic.
 
-## Tech Stack
-- **Frontend:** HTML, CSS, TypeScript with Vite
-- **Backend:** Supabase (Postgres + Edge Functions)
-- **Phone:** Twilio (calls, recording, transcription)
-- **AI:** Claude API (summarization)
+## Design System
+- **Background:** #e5e5e5 (light gray)
+- **Text:** #0f0e12 (near black)
+- **Typography:** Thin/light weight, generous letter-spacing
+- **Layout:** Grid-based, lots of whitespace
+- **Interactions:** Subtle hovers, no heavy animations
 
 ## Commands
-- `npm run dev` - Start dev server
+- `npm run dev` - Start dev server (http://localhost:5173)
 - `npm run build` - Build for production
 - `npm run typecheck` - TypeScript type checking
 
 ## Project Structure
 ```
-src/           - Frontend code (HTML, CSS, TypeScript)
-supabase/
-  migrations/  - Database schema migrations
-  functions/   - Edge functions (call handling, Claude processing)
+src/
+  index.html      - Entry HTML
+  main.ts         - App initialization and routing
+  styles.css      - Global styles and CSS variables
+  components/     - UI components (nav, project-card, modal, etc.)
+  data/           - Project data
 ```
 
-## Key Flows
-1. User signs up → stores phone number and preferred call time
-2. Cron triggers at scheduled time → Twilio initiates call
-3. User speaks → Twilio records and transcribes
-4. Transcript webhook → Claude summarizes → stored in Supabase
-5. User views journal entries in frontend
-
-## Environment Variables Needed
-- `SUPABASE_URL`
-- `SUPABASE_ANON_KEY`
-- `TWILIO_ACCOUNT_SID`
-- `TWILIO_AUTH_TOKEN`
-- `TWILIO_PHONE_NUMBER`
-- `ANTHROPIC_API_KEY`
+## Conventions
+- Components export a `render*` function that returns void and modifies DOM
+- Use CSS custom properties for colors/spacing
+- Keep everything flat - no shadows, minimal borders
+- Mobile-first responsive design
