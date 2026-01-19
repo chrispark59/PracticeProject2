@@ -1,0 +1,184 @@
+{
+  "project": "daily-reflect",
+  "branchName": "ralph/mvp",
+  "description": "Daily Reflect - AI-powered daily journal via phone call. Users receive a call at their preferred time, speak their reflections, and get AI-summarized entries.",
+  "userStories": [
+    {
+      "id": "US-001",
+      "title": "Create Supabase database schema",
+      "description": "Set up the core database tables for users, preferences, and journal entries.",
+      "acceptanceCriteria": [
+        "Create migration file at supabase/migrations/001_initial_schema.sql",
+        "Table 'profiles': id (uuid, refs auth.users), phone_number (text), call_time (time), timezone (text), created_at",
+        "Table 'journal_entries': id (uuid), user_id (refs profiles), call_sid (text), transcript (text), summary (text), created_at",
+        "Enable Row Level Security on both tables",
+        "Add RLS policies: users can only read/write their own data"
+      ],
+      "priority": 1,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-002",
+      "title": "Create Supabase client configuration",
+      "description": "Set up the Supabase client for frontend use.",
+      "acceptanceCriteria": [
+        "Create src/lib/supabase.ts",
+        "Export createClient function that reads from environment or uses placeholders",
+        "Export TypeScript types for the database schema (Database, Profile, JournalEntry)",
+        "Typecheck passes (npm run typecheck)"
+      ],
+      "priority": 2,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-003",
+      "title": "Build authentication UI",
+      "description": "Create sign up and login forms using Supabase Auth.",
+      "acceptanceCriteria": [
+        "Create src/components/auth.ts with renderAuthForm function",
+        "Form has email, password inputs and submit button",
+        "Toggle between 'Sign Up' and 'Log In' modes",
+        "Call supabase.auth.signUp or signInWithPassword on submit",
+        "Show error messages on failure",
+        "Typecheck passes",
+        "Verify in browser: form renders and toggles between modes"
+      ],
+      "priority": 3,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-004",
+      "title": "Build user settings form",
+      "description": "Create form for users to set their phone number and preferred call time.",
+      "acceptanceCriteria": [
+        "Create src/components/settings.ts with renderSettingsForm function",
+        "Form has phone number input (tel type), time picker, timezone selector",
+        "Pre-populate with existing values from profiles table",
+        "Save button updates profiles table via Supabase",
+        "Show success/error feedback",
+        "Typecheck passes",
+        "Verify in browser: form renders with all inputs"
+      ],
+      "priority": 4,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-005",
+      "title": "Build journal entries list",
+      "description": "Display list of past journal entries with date and summary preview.",
+      "acceptanceCriteria": [
+        "Create src/components/entries.ts with renderEntriesList function",
+        "Fetch entries from journal_entries table ordered by created_at desc",
+        "Show date, first 100 chars of summary for each entry",
+        "Clicking entry shows full detail (summary + transcript)",
+        "Show empty state when no entries",
+        "Typecheck passes",
+        "Verify in browser: list renders (empty state OK for now)"
+      ],
+      "priority": 5,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-006",
+      "title": "Create main app routing",
+      "description": "Wire up the components with simple client-side routing based on auth state.",
+      "acceptanceCriteria": [
+        "Update src/main.ts to check auth state on load",
+        "If not logged in: show auth form",
+        "If logged in: show nav with Settings and Journal tabs",
+        "Settings tab shows settings form, Journal tab shows entries list",
+        "Listen for auth state changes and re-render",
+        "Typecheck passes",
+        "Verify in browser: can see auth form, logging in shows main app"
+      ],
+      "priority": 6,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-007",
+      "title": "Create Twilio call initiation edge function",
+      "description": "Supabase edge function that initiates an outbound call via Twilio.",
+      "acceptanceCriteria": [
+        "Create supabase/functions/initiate-call/index.ts",
+        "Function accepts user_id in request body",
+        "Looks up user's phone number from profiles table",
+        "Uses Twilio REST API to initiate call to that number",
+        "TwiML URL points to our recording webhook",
+        "Returns call SID on success",
+        "Includes error handling for missing phone number"
+      ],
+      "priority": 7,
+      "passes": false,
+      "notes": "Requires TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_PHONE_NUMBER env vars"
+    },
+    {
+      "id": "US-008",
+      "title": "Create Twilio voice webhook handler",
+      "description": "Edge function that returns TwiML to greet user and record their response.",
+      "acceptanceCriteria": [
+        "Create supabase/functions/voice-webhook/index.ts",
+        "Returns TwiML that says greeting: 'Hi, this is Daily Reflect. How was your day? Press any key when done.'",
+        "Records the user's response (recordingStatusCallback points to our processing webhook)",
+        "Transcription enabled (transcribeCallback points to our processing webhook)",
+        "Ends call after recording"
+      ],
+      "priority": 8,
+      "passes": false,
+      "notes": ""
+    },
+    {
+      "id": "US-009",
+      "title": "Create transcript processing edge function",
+      "description": "Edge function that receives Twilio transcription and processes with Claude.",
+      "acceptanceCriteria": [
+        "Create supabase/functions/process-transcript/index.ts",
+        "Receives transcript text and call SID from Twilio webhook",
+        "Looks up user_id from call SID (may need to store mapping)",
+        "Calls Claude API with prompt: 'Summarize this daily journal entry in 2-3 sentences, capturing the key events and emotions: {transcript}'",
+        "Inserts new row into journal_entries with transcript and summary",
+        "Returns 200 OK"
+      ],
+      "priority": 9,
+      "passes": false,
+      "notes": "Requires ANTHROPIC_API_KEY env var"
+    },
+    {
+      "id": "US-010",
+      "title": "Create daily scheduler edge function",
+      "description": "Edge function triggered by cron that initiates calls for users whose call time has arrived.",
+      "acceptanceCriteria": [
+        "Create supabase/functions/daily-scheduler/index.ts",
+        "Query profiles for users where call_time matches current time (within their timezone)",
+        "For each matching user, call the initiate-call function",
+        "Log results for debugging",
+        "Add cron configuration comment for Supabase (e.g., runs every minute)"
+      ],
+      "priority": 10,
+      "passes": false,
+      "notes": "Cron: '* * * * *' to check every minute, function filters by time match"
+    },
+    {
+      "id": "US-011",
+      "title": "Style the app for mobile",
+      "description": "Make the UI look polished and work well on mobile devices.",
+      "acceptanceCriteria": [
+        "Update src/styles.css with cohesive design",
+        "Mobile-first responsive layout",
+        "Styled form inputs, buttons with proper touch targets (min 44px)",
+        "Card-style journal entries",
+        "Loading states for async operations",
+        "Typecheck passes",
+        "Verify in browser: app looks polished on mobile viewport"
+      ],
+      "priority": 11,
+      "passes": false,
+      "notes": ""
+    }
+  ]
+}
