@@ -1,6 +1,7 @@
 // Project Grid Component
 import { projects, Project } from '../data/projects';
 import { renderProjectCard } from './project-card';
+import { showModal } from './modal';
 
 export function renderProjectGrid(container: HTMLElement): HTMLElement {
     const section = document.createElement('section');
@@ -12,6 +13,9 @@ export function renderProjectGrid(container: HTMLElement): HTMLElement {
 
     projects.forEach((project: Project) => {
         const card = renderProjectCard(project);
+        card.addEventListener('click', () => {
+            showModal(project);
+        });
         grid.appendChild(card);
     });
 
