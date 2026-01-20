@@ -12,6 +12,8 @@ Started: Mon Jan 19 10:35:14 PST 2026
 - Data files directory: src/data/
 - Use opacity transitions for subtle TE-style hover effects (0.7 → 1)
 - Use picsum.photos with seed for consistent placeholder images
+- Sections use .section-visible class to show/hide (display: none by default)
+- main.ts has showSection() function for toggling section visibility
 
 ---
 
@@ -104,4 +106,44 @@ Started: Mon Jan 19 10:35:14 PST 2026
   - Use opacity + transform scale for subtle TE-style hover effects
   - Add transition on the target element (img) rather than parent for smooth animations
   - Project cards already have data-project-id set for modal integration in US-006
+---
+
+## 2026-01-19 - US-006
+- What was implemented:
+  - Created src/components/modal.ts with showModal and hideModal functions
+  - Modal overlays the page with semi-transparent dark background (rgba(15, 14, 18, 0.9))
+  - Shows larger image, full title, category/year meta, description, and link if present
+  - Close button (×) in top right corner with hover opacity effect
+  - Modal closes on X button click, background click, and Escape key press
+  - Wired up project card click events in project-grid.ts to open modal
+  - Modal uses visibility/opacity transition for smooth open/close animation
+- Files changed:
+  - src/components/modal.ts (new - modal component with showModal/hideModal exports)
+  - src/components/project-grid.ts (added modal import and click handler for cards)
+  - src/styles.css (added modal styles - overlay, content, close button, info section)
+- **Learnings for future iterations:**
+  - Modal uses z-index: 200 (higher than nav's 100) to overlay everything
+  - Use visibility + opacity together for accessible fade transitions
+  - Body overflow: hidden prevents background scrolling when modal is open
+  - Event listener on document for Escape key - check modal state before hiding
+  - Project data passed directly to showModal, no need to lookup by ID
+---
+
+## 2026-01-19 - US-007
+- What was implemented:
+  - Created src/components/about.ts with renderAbout function
+  - Minimal about section with heading and 2-paragraph bio placeholder
+  - Plenty of whitespace - max-width 600px, larger font size (--font-size-lg)
+  - Section is hidden by default (display: none), shown via .section-visible class
+  - Added basic section toggling in main.ts (nav link clicks show/hide sections)
+  - About section heading styled in muted lowercase text
+- Files changed:
+  - src/components/about.ts (new - about section component)
+  - src/styles.css (added about section styles with responsive adjustments)
+  - src/main.ts (added about section rendering and basic section visibility toggling)
+- **Learnings for future iterations:**
+  - Sections use .section-visible class to toggle display (display: none → block)
+  - main.ts has showSection() function that will be expanded in US-009 for full routing
+  - About section uses larger font (--font-size-lg) for better readability on minimal text
+  - Keep sections narrow (max-width: 600px) for text-heavy content
 ---
